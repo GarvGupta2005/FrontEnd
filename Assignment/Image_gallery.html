@@ -1,0 +1,137 @@
+<!-- Image Gallery with Modal and Lazy Loading -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simple Image Gallery</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background: #111;
+      color: #fff;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+    }
+
+    .gallery img {
+      width: 100%;
+      border-radius: 6px;
+      cursor: pointer;
+      background: #333;
+    }
+
+    /* Modal */
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.8);
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal img {
+      width: 80%;
+      max-width: 450px;
+      border-radius: 6px;
+    }
+
+    .close {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: #fff;
+      color: #000;
+      padding: 8px 12px;
+      cursor: pointer;
+      border-radius: 4px;
+      font-weight: bold;
+    }
+
+    .lazy {
+      filter: blur(6px);
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Simple Image Gallery</h1>
+
+  <div class="gallery" id="gallery"></div>
+
+  <div class="modal" id="modal">
+    <div class="close" id="close">X</div>
+    <img id="modal-img" />
+  </div>
+
+
+<script>
+
+  const images = [
+    "https://picsum.photos/id/1/400/300",
+    "https://picsum.photos/id/2/400/300",
+    "https://picsum.photos/id/3/400/300",
+    "https://picsum.photos/id/4/400/300",
+    "https://picsum.photos/id/5/400/300"
+  ]
+
+  const gallery = document.getElementById('gallery')
+  const modal = document.getElementById('modal')
+  const modalImg = document.getElementById('modal-img')
+  const closeBtn = document.getElementById('close')
+
+
+  images.forEach(src => {
+    const img = document.createElement('img')
+    img.dataset.src = src
+    img.classList.add('lazy')
+    gallery.appendChild(img)
+  })
+
+ 
+  gallery.addEventListener('click', e => {
+    if (e.target.tagName === 'IMG') {
+      modalImg.src = e.target.src
+      modal.style.display = 'flex'
+    }
+  })
+
+  closeBtn.addEventListener('click', () => {
+    modal.style.display = 'none'
+  })
+
+  
+  const lazyImgs = document.querySelectorAll('.lazy')
+
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const img = entry.target
+        img.src = img.dataset.src
+        img.onload = () => img.classList.remove('lazy')
+        observer.unobserve(img)
+      }
+    })
+  })
+
+  lazyImgs.forEach(img => observer.observe(img))
+</script>
+
+</body>
+</html>
